@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CafeCrew | Elite Cafe Hiring Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #000000; color: #ffffff; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .card-hover:hover { border-color: rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.06); transform: translateY(-5px); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="glass w-full max-w-5xl p-10 rounded-3xl scale-95 transition-transform duration-300 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-white/50 hover:text-white">✕</button>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="md:col-span-2 space-y-8">
+                    <div>
+                        <h2 id="modalTitle" class="text-3xl font-bold mb-2"></h2>
+                        <p id="modalCompany" class="text-gray-400"></p>
+                        <p id="modalLocation" class="text-sm text-gray-500"></p>
+                    </div>
+                    <img id="modalImg" src="" alt="Cafe" class="w-full h-64 object-cover rounded-2xl">
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4">Benefits</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <p>Salary: <span id="modalSalary" class="text-gray-300 font-bold"></span></p>
+                            <p>Perks: <span class="text-gray-300">Incentives, Overtime Pay, One Side Fare</span></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold mb-4">Job Description</h3>
+                        <p id="modalDesc" class="text-gray-300 leading-relaxed"></p>
+                    </div>
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4">Eligibility</h3>
+                        <div class="grid grid-cols-2 gap-6 text-sm">
+                            <p>Experience: <span id="modalExp" class="text-gray-400 block"></span></p>
+                            <p>Age: <span id="modalAge" class="text-gray-400 block"></span></p>
+                            <p>Gender: <span id="modalGender" class="text-gray-400 block"></span></p>
+                            <p>Qualification: <span id="modalQual" class="text-gray-400 block"></span></p>
+                            <p>Languages: <span id="modalLang" class="text-gray-400 block"></span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="glass p-6 rounded-2xl">
+                        <h3 class="font-bold mb-4">Cafe Details</h3>
+                        <p class="text-sm text-gray-400">Contact: <span id="modalContact" class="text-white"></span></p>
+                        <p class="text-sm text-gray-400 mt-2">Category: <span id="modalCat" class="text-white"></span></p>
+                    </div>
+                    <button id="applyBtn" onclick="handleApply()" class="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition">Apply Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed w-full z-50 px-8 py-6 flex justify-between items-center bg-transparent backdrop-blur-sm border-b border-white/10">
+        <div class="text-xl font-bold tracking-tighter cursor-pointer" onclick="location.reload()">CafeCrew</div>
+        <div id="nav-links" class="flex space-x-6 text-sm font-medium text-gray-400">
+            <button onclick="showJobsSection()" class="hover:text-white transition">Find Jobs</button>
+            <button onclick="showHireSection()" class="hover:text-white transition">Hire Staff</button>
+            <button onclick="showDashboardSection()" class="hover:text-white transition">Dashboard</button>
+        </div>
+        <button id="accountBtn" onclick="showDashboardSection()" class="px-5 py-2 text-xs bg-white text-black rounded-full hover:bg-gray-200 transition font-semibold">My Account</button>
+    </nav>
+
+    <section id="jobs" class="py-24 px-6 md:px-24">
+        <h2 class="text-4xl font-bold mb-12">Featured Opportunities</h2>
+        <div id="jobsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <section id="hire" class="py-24 px-6 md:px-24 hidden">
+        <div class="max-w-4xl mx-auto glass p-10 rounded-3xl">
+            <h2 class="text-4xl font-bold mb-8">Post a New Job</h2>
+            <form id="jobForm" class="space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <input type="text" id="jobTitle" required placeholder="Job Title *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="cafeName" required placeholder="Cafe Name *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="locationInput" placeholder="Location *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="salaryInput" placeholder="Salary *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="experienceInput" placeholder="Experience (e.g. 1-5 yrs) *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="ageInput" placeholder="Age Range (e.g. 18-35) *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="languagesInput" placeholder="Languages (e.g. Hindi, English) *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <input type="text" id="contactInput" placeholder="Contact Person Name *" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none">
+                    <select id="genderInput" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none text-gray-400">
+                        <option value="Any">Gender Preference</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                    <select id="qualificationInput" class="bg-white/5 p-4 rounded-xl border border-white/10 outline-none text-gray-400">
+                        <option value="Any">Qualification</option>
+                        <option value="10th/12th">10th/12th</option>
+                        <option value="Degree">Graduate</option>
+                    </select>
+                </div>
+                <div class="w-full bg-white/5 p-4 rounded-xl border border-white/10">
+                    <label class="text-sm text-gray-400 block mb-2">Upload Cafe Photo</label>
+                    <input type="file" id="cafePhoto" accept="image/*" class="w-full">
+                </div>
+                <div class="relative w-full">
+                    <textarea id="description" placeholder="Job Description *" class="w-full bg-white/5 p-4 rounded-xl border border-white/10 h-40 outline-none"></textarea>
+                    <button type="button" onclick="autoGenerateDescription()" class="absolute bottom-4 right-4 bg-white/10 hover:bg-white/20 text-xs px-4 py-2 rounded-lg border border-white/20 transition flex items-center gap-2 font-medium">
+                        ✨ Auto-fill
+                    </button>
+                </div>
+                <button type="submit" class="w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition">Post Job</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="dashboard" class="py-24 px-6 md:px-24 hidden">
+        <div class="flex justify-between items-center mb-12">
+            <h2 class="text-4xl font-bold">Your Cafe Dashboard</h2>
+            <button onclick="showHireSection()" class="px-6 py-3 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition">+ Post Another Job</button>
+        </div>
+        <div id="dashboardJobsList" class="grid grid-cols-1 gap-8"></div>
+    </section>
+
+    <script>
+        let myJobs = [];
+        let allJobs = [];
+
+        window.onload = () => {
+            renderDummyJobs();
+            showJobsSection();
+        };
+
+        function showJobsSection() {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('jobs').classList.remove('hidden');
+        }
+
+        function showHireSection() {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('hire').classList.remove('hidden');
+        }
+
+        function showDashboardSection() {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('dashboard').classList.remove('hidden');
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const list = document.getElementById('dashboardJobsList');
+            list.innerHTML = '';
+            
+            if (myJobs.length === 0) {
+                list.innerHTML = '<p class="text-gray-500">No jobs posted yet.</p>';
+                return;
+            }
+
+            myJobs.forEach(job => {
+                const jobEl = document.createElement('div');
+                jobEl.className = 'glass p-8 rounded-3xl border border-white/10';
+                jobEl.innerHTML = `
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold">${job.title}</h3>
+                            <p class="text-gray-400">${job.cafe}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-gray-500 uppercase">Applicants</span>
+                            <p class="text-3xl font-bold">2</p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                            <div>
+                                <p class="font-bold">Rahul Sharma</p>
+                                <p class="text-xs text-gray-400">Applied 2h ago</p>
+                            </div>
+                            <select onchange="updateStatus(this.value)" class="bg-black border border-white/10 rounded-lg p-2 text-sm outline-none">
+                                <option>Applied</option>
+                                <option>Interview Scheduled</option>
+                                <option>Hired</option>
+                                <option>Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(jobEl);
+            });
+        }
+
+        function updateStatus(status) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-10 right-10 bg-white text-black px-6 py-4 rounded-xl font-bold shadow-2xl z-[200]';
+            toast.textContent = 'Status updated to ' + status;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function renderDummyJobs() {
+            const dummies = [
+                { title: 'Barista', cafe: 'Urban Grind', loc: 'Indore', sal: '15k-20k', exp: '1-2 yrs', gen: 'Any', age: '18-30', qual: 'Any', lang: 'Hindi, English', contact: 'Rahul', desc: 'Expert espresso needed.', img: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=400&q=80' },
+                { title: 'Server', cafe: 'Bean & Leaf', loc: 'Mumbai', sal: '18k-22k', exp: '0-1 yrs', gen: 'Any', age: '18-25', qual: '12th', lang: 'Hindi, English', contact: 'Priya', desc: 'Friendly server needed.', img: 'https://images.unsplash.com/photo-1559925393-8be084767606?auto=format&fit=crop&w=400&q=80' }
+            ];
+            dummies.forEach(d => addJobToList(d));
+            allJobs = [...dummies];
+        }
+
+        function openModal(index) {
+            const job = allJobs[index];
+            document.getElementById('modalTitle').textContent = job.title;
+            document.getElementById('modalCompany').textContent = job.cafe;
+            document.getElementById('modalLocation').textContent = job.loc;
+            document.getElementById('modalSalary').textContent = '₹ ' + job.sal;
+            document.getElementById('modalExp').textContent = job.exp;
+            document.getElementById('modalGender').textContent = job.gen;
+            document.getElementById('modalAge').textContent = job.age;
+            document.getElementById('modalQual').textContent = job.qual;
+            document.getElementById('modalLang').textContent = job.lang;
+            document.getElementById('modalContact').textContent = job.contact;
+            document.getElementById('modalCat').textContent = 'Unisex Cafe';
+            document.getElementById('modalDesc').textContent = job.desc;
+            document.getElementById('modalImg').src = job.img || 'https://placehold.co/800x400/222/555?text=Cafe';
+            
+            const modal = document.getElementById('modal');
+            const applyBtn = document.getElementById('applyBtn');
+            applyBtn.textContent = 'Apply Now';
+            applyBtn.disabled = false;
+            applyBtn.className = 'w-full py-4 bg-white text-black font-bold rounded-xl hover:bg-gray-200 transition';
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        function autoGenerateDescription() {
+            const title = document.getElementById('jobTitle').value || '[Job Title]';
+            const cafe = document.getElementById('cafeName').value || '[Cafe Name]';
+            const loc = document.getElementById('locationInput').value || '[Location]';
+            const desc = `We are actively looking for a dedicated and passionate ${title} to join our growing team at ${cafe} in ${loc}.\n\nApply now to start your journey!`;
+            document.getElementById('description').value = desc;
+        }
+
+        function handleApply() {
+            const btn = document.getElementById('applyBtn');
+            btn.textContent = 'Applied ✅';
+            btn.disabled = true;
+            btn.className = 'w-full py-4 bg-gray-600 text-white font-bold rounded-xl cursor-not-allowed';
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-10 right-10 bg-white text-black px-6 py-4 rounded-xl font-bold shadow-2xl z-[200]';
+            toast.textContent = 'Notification sent to employer!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.getElementById('jobForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('cafePhoto');
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => processJobPost(e.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                processJobPost('');
+            }
+        });
+
+        function processJobPost(imgUrl) {
+            const data = {
+                title: document.getElementById('jobTitle').value,
+                cafe: document.getElementById('cafeName').value,
+                loc: document.getElementById('locationInput').value,
+                sal: document.getElementById('salaryInput').value,
+                exp: document.getElementById('experienceInput').value,
+                gen: document.getElementById('genderInput').value,
+                age: document.getElementById('ageInput').value,
+                qual: document.getElementById('qualificationInput').value,
+                lang: document.getElementById('languagesInput').value,
+                contact: document.getElementById('contactInput').value,
+                desc: document.getElementById('description').value,
+                img: imgUrl
+            };
+            addJobToList(data);
+            myJobs.push(data);
+            document.getElementById('jobForm').reset();
+            showDashboardSection();
+        }
+
+        function addJobToList(data) {
+            const index = allJobs.length;
+            allJobs.push(data);
+            const jobEl = document.createElement('div');
+            jobEl.className = 'glass p-6 rounded-3xl border border-white/10 card-hover';
+            jobEl.innerHTML = `
+                ${data.img ? `<img src="${data.img}" class="w-full h-40 object-cover rounded-2xl mb-4" alt="Cafe">` : ''}
+                <h3 class="font-bold text-xl">${data.title}</h3>
+                <p class="text-gray-400 mb-4">${data.cafe}</p>
+                <div class="space-y-2 text-sm text-gray-500 mb-6">
+                    <p>📍 ${data.loc}</p>
+                    <p>💰 ₹ ${data.sal}</p>
+                    <p>💼 ${data.exp} exp</p>
+                </div>
+                <button onclick="openModal(${index})" class="w-full py-3 border border-white/20 rounded-xl hover:bg-white/10">See Details</button>
+            `;
+            document.getElementById('jobsList').prepend(jobEl);
+        }
+    </script>
+</body>
+</html>
